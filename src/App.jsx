@@ -1,1360 +1,996 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const PROFILE_IMAGE_URL = "./profile.jpg";
+/* ------------------------------------------------------------------ */
+/*  Content: edit here, the page renders from these objects            */
+/* ------------------------------------------------------------------ */
 
-const LINKS = {
+const ME = {
+  name: "Abanoub Emad Felix",
+  role: "Backend Developer",
+  stack: "PHP & Laravel",
+  location: "Assiut, Egypt",
   email: "empop214@gmail.com",
-  phone: "+20 127 008 806 9",
+  phoneDisplay: "+20 127 008 8069",
+  whatsapp: "https://wa.me/201270088069",
   github: "https://github.com/empeo",
   linkedin: "https://www.linkedin.com/in/abanoub-emad-felix-41a734285/",
+  cv: "/Abanoub_Emad_Felix_Backend_Developer.pdf",
+  photo: "/profile.jpg",
 };
 
-const PENTEST_PROJECTS = [
+const NAV = [
+  { id: "work", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "stack", label: "Stack" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
+const NAV_IDS = NAV.map((n) => n.id);
+
+const STATS = [
+  { value: "2+", label: "years shipping Laravel to production" },
+  { value: "2", label: "live platforms I maintain today" },
+  { value: "6", label: "third-party integrations shipped" },
+  { value: "1", label: "app backend live on Google Play" },
+];
+
+const INTEGRATIONS = [
+  "Stripe",
+  "Kashier",
+  "Pusher",
+  "Google Meet",
+  "2Chat · WhatsApp",
+  "SMS",
+  "Laravel Blade",
+  "REST APIs",
+  "MySQL",
+  "React",
+];
+
+const FEATURED = [
   {
-    name: "Web Application Security Testing",
-    desc: "Comprehensive security assessment of web applications including OWASP Top 10 vulnerabilities testing.",
-    tags: ["OWASP", "SQL Injection", "XSS", "CSRF"],
-    icon: "🔐",
+    name: "Genesis",
+    kind: "Medical appointment booking platform",
+    period: "Aug 2026 – Present",
+    status: "live",
+    role: "Backend Developer · Part-time",
+    summary:
+      "Patients book and pay for online consultations with doctors, and sessions run over Google Meet. I work across the backend, the integrations and the dashboards.",
+    flow: [
+      { step: "Book", via: "Laravel" },
+      { step: "Pay", via: "Stripe" },
+      { step: "Consult", via: "Google Meet" },
+      { step: "Notify", via: "Pusher" },
+    ],
+    built: [
+      "Booking flow with Stripe payments and Google Meet consultations",
+      "Real-time notifications, messaging and chat with Pusher",
+      "Doctor and admin dashboards, designed and built in Laravel Blade",
+      "Ongoing maintenance, new features and bug fixes",
+    ],
+    tags: ["Laravel", "MySQL", "Stripe", "Google Meet", "Pusher", "Blade"],
+    links: [{ label: "genesisphcm.com", href: "https://genesisphcm.com/" }],
   },
   {
-    name: "Network Penetration Testing",
-    desc: "Internal and external network security assessments with vulnerability scanning and exploitation.",
-    tags: ["Nmap", "Metasploit", "Wireshark", "Network Analysis"],
-    icon: "🌐",
+    name: "Reservya",
+    kind: "Restaurant management system",
+    period: "Apr 2026 – Present",
+    status: "live",
+    role: "Backend Developer · Part-time",
+    summary:
+      "One system that runs the whole restaurant, with a separate workspace for each role. I maintain and extend the backend, payments, notifications and the admin dashboard.",
+    roles: ["Restaurant", "Kitchen", "Waiter", "Admin"],
+    built: [
+      "Role-based workflows for restaurant, kitchen, waiter and admin",
+      "Stripe and Kashier payment gateways",
+      "Real-time notifications and chat with Pusher, plus SMS and WhatsApp alerts",
+      "Full admin dashboard, designed and built in Laravel Blade",
+    ],
+    tags: ["Laravel", "MySQL", "Stripe", "Kashier", "Pusher", "WhatsApp", "Blade"],
+    links: [{ label: "reservya.com", href: "https://reservya.com/" }],
+  },
+];
+
+const MORE_WORK = [
+  {
+    name: "Gommla Back",
+    kind: "E-commerce app for a packaging factory",
+    period: "Sep 2024 – Nov 2024 · Freelance",
+    summary:
+      "I built the full REST API behind a mobile shopping app that is published on Google Play.",
+    built: [
+      "Auth, user management and profiles",
+      "Products, categories, cart and orders",
+      "Order and activity notifications",
+      "MySQL schema and server-side validation",
+    ],
+    tags: ["Laravel", "REST API", "MySQL"],
+    links: [
+      {
+        label: "Google Play",
+        href: "https://play.google.com/store/apps/details?id=com.gomlaback.opacking&hl=en",
+      },
+      { label: "gomla-back.com", href: "https://gomla-back.com" },
+      {
+        label: "Demo video",
+        href: "https://www.linkedin.com/posts/abanoub-emad-felix-41a734285_phpabrlaravel-php-mysql-activity-7273126520766767104-600U",
+      },
+    ],
   },
   {
-    name: "Wireless Security Auditing",
-    desc: "WiFi security testing including WPA/WPA2 cracking and rogue access point detection.",
-    tags: ["Aircrack-ng", "WiFi", "WPA2", "Evil Twin"],
-    icon: "📡",
+    name: "Saint George Marketplace",
+    kind: "Online supermarket marketplace",
+    period: "Oct 2025 – Nov 2025 · Freelance",
+    summary:
+      "I built marketplace features end to end: a React frontend on top of a Laravel REST API.",
+    built: [
+      "Products, users and order APIs",
+      "React screens consuming the API",
+      "Clean, REST-style endpoint design",
+    ],
+    tags: ["React", "Laravel", "REST API", "MySQL"],
+    links: [{ label: "saintgeorgemarketplace.com", href: "https://saintgeorgemarketplace.com/" }],
+  },
+];
+
+const SIDE_PROJECTS = [
+  {
+    name: "Learning Management System API",
+    desc: "REST API for courses, users and roles, with authentication and role-based access.",
+    tags: ["Laravel", "MySQL", "Auth"],
+    links: [
+      { label: "Code", href: "https://github.com/empeo/Learning_Managment_System_API" },
+      {
+        label: "Post",
+        href: "https://www.linkedin.com/posts/abanoub-emad-felix-41a734285_github-empeolearningmanagmentsystemapi-activity-7252776334307852291-yS0p",
+      },
+    ],
   },
   {
-    name: "Social Engineering Campaigns",
-    desc: "Phishing simulations and security awareness assessments for organizations.",
-    tags: ["Phishing", "SET", "Security Awareness"],
-    icon: "🎣",
+    name: "Restaurant System (Native PHP)",
+    desc: "My first full backend: menus and restaurant services with complete CRUD, no framework.",
+    tags: ["PHP", "MySQL", "CRUD"],
+    links: [
+      { label: "Code", href: "https://github.com/empeo/Resturant" },
+      {
+        label: "Post",
+        href: "https://www.linkedin.com/posts/abanoub-emad-felix-41a734285_simple-restaurant-with-php-native-and-mysql-activity-7223497687269015552-BRLe",
+      },
+    ],
   },
   {
-    name: "Mobile Application Testing",
-    desc: "Android and iOS app security testing including reverse engineering and API analysis.",
-    tags: ["Android", "iOS", "Mobile Security", "API Testing"],
-    icon: "📱",
+    name: "Saint Hermina Products",
+    desc: "Responsive landing page for monastery products, hosted on GitHub Pages.",
+    tags: ["HTML", "CSS", "JavaScript"],
+    links: [{ label: "Live", href: "https://empeo.github.io/Saint_Hermina/" }],
   },
 ];
 
 const EXPERIENCE = [
   {
-    title: "DEPI Penetration Testing Program",
-    organization: "Ministry of Communications and Information Technology - Egypt",
-    period: "2024 - Present",
-    type: "Training Program",
-    description: "Intensive penetration testing training program organized by the Egyptian Ministry of Communications, focusing on practical security assessments and ethical hacking techniques.",
-    highlights: [
-      "Advanced penetration testing methodologies",
-      "Real-world vulnerability assessment scenarios",
-      "Network security and exploitation techniques",
-      "Web application security testing"
+    title: "Backend Developer",
+    org: "Genesis",
+    meta: "Part-time · Remote",
+    period: "Aug 2026 – Present",
+    current: true,
+    points: [
+      "Medical booking platform with Stripe payments and Google Meet consultations.",
+      "Real-time notifications, messaging and chat with Pusher.",
+      "Designed and built the doctor and admin dashboards in Laravel Blade.",
     ],
-    icon: "🎓",
-    color: "from-red-500 to-orange-500"
   },
   {
-    title: "CTF Challenges & Labs",
-    organization: "TryHackMe Platform",
-    period: "2023 - Present",
-    type: "Practical Training",
-    description: "Active participation in Capture The Flag challenges and hands-on cybersecurity labs, developing practical skills in penetration testing and security research.",
-    highlights: [
-      "Completed multiple CTF challenges",
-      "Hands-on penetration testing labs",
-      "Linux privilege escalation techniques",
-      "Network scanning and enumeration"
+    title: "Backend Developer",
+    org: "Reservya",
+    meta: "Part-time · Remote",
+    period: "Apr 2026 – Present",
+    current: true,
+    points: [
+      "Restaurant management system with restaurant, kitchen, waiter and admin roles.",
+      "Integrated Stripe and Kashier, plus SMS and WhatsApp notifications.",
+      "Real-time features with Pusher and a full admin dashboard in Blade.",
     ],
-    icon: "🚩",
-    color: "from-orange-500 to-yellow-500"
   },
   {
-    title: "Freelance Security Projects",
-    organization: "Independent Security Researcher",
-    period: "2024 - Present",
-    type: "Freelance",
-    description: "Providing security assessments and penetration testing services for small businesses and web applications, identifying vulnerabilities and recommending security improvements.",
-    highlights: [
-      "Web application vulnerability assessments",
-      "Security audits and reporting",
-      "Custom penetration testing scripts",
-      "Security consultation services"
+    title: "Freelance Full-Stack Developer",
+    org: "Self-employed",
+    meta: "Laravel & React · Remote",
+    period: "Sep 2024 – Present",
+    points: [
+      "Gommla Back: complete REST API for an e-commerce app on Google Play.",
+      "Saint George Marketplace: React frontend on a Laravel API.",
     ],
-    icon: "💼",
-    color: "from-yellow-500 to-red-500"
-  }
+  },
+  {
+    title: "Frontend Developer Intern",
+    org: "Dragons Company",
+    meta: "Remote",
+    period: "Oct 2023 – Mar 2024",
+    points: [
+      "Built responsive, cross-browser interfaces from UI designs with HTML, CSS, JavaScript and Tailwind CSS.",
+    ],
+  },
 ];
 
-function SectionTitle({ title, subtitle }) {
-  return (
-    <div className="mb-12 animate-fade-in-up">
-      <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 relative inline-block">
-        <span className="bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent">
-          {title}
-        </span>
-        <div className="absolute -bottom-2 left-0 w-20 h-1 bg-gradient-to-r from-red-500 to-yellow-500 rounded-full animate-expand" />
-      </h2>
-      {subtitle && <p className="mt-4 text-base md:text-lg text-gray-400 max-w-2xl animate-fade-in-up animation-delay-200">{subtitle}</p>}
-    </div>
-  );
+const STACK = [
+  {
+    group: "Backend",
+    core: true,
+    items: ["PHP", "OOP", "Laravel", "RESTful APIs", "MVC", "Eloquent ORM", "Authentication & Authorization", "Laravel Blade"],
+  },
+  {
+    group: "Integrations",
+    core: true,
+    items: ["Stripe", "Kashier", "Pusher (real-time)", "Google Meet", "2Chat (WhatsApp)", "SMS notifications"],
+  },
+  { group: "Database", core: true, items: ["MySQL", "Relational schema design", "Laravel migrations", "Eloquent relationships"] },
+  {
+    group: "Frontend",
+    items: ["React", "JavaScript (ES6)", "HTML5", "CSS3", "Tailwind CSS", "Bootstrap"],
+  },
+  { group: "Tools", items: ["Git", "GitHub", "Postman"] },
+];
+
+/* ------------------------------------------------------------------ */
+/*  Small building blocks                                              */
+/* ------------------------------------------------------------------ */
+
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 }
 
-function Pill({ children }) {
+function useActiveSection(ids) {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        }),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, [ids]);
+  return active;
+}
+
+const Icon = {
+  arrow: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  ),
+  download: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" />
+    </svg>
+  ),
+  mail: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  ),
+  github: (p) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...p}>
+      <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.1 10.1 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z" />
+    </svg>
+  ),
+  linkedin: (p) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...p}>
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+    </svg>
+  ),
+  whatsapp: (p) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...p}>
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35ZM12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88Zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41Z" />
+    </svg>
+  ),
+  menu: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" {...p}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  ),
+  close: (p) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" {...p}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  ),
+};
+
+function Tag({ children }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-gradient-to-r from-red-500/10 via-orange-500/10 to-yellow-500/10 border border-red-500/30 px-3 md:px-4 py-1.5 text-xs md:text-sm font-medium text-red-300 hover:scale-110 hover:border-red-400/50 transition-all duration-300">
+    <span className="inline-flex items-center rounded-md border border-line bg-panel-2 px-2 py-0.5 font-mono text-[11.5px] text-mute">
       {children}
     </span>
   );
 }
 
-function ButtonLink({ href, children, variant = "primary" }) {
-  const base = "group relative inline-flex items-center justify-center rounded-full px-5 md:px-8 py-2.5 md:py-3 text-sm md:text-base font-semibold transition-all duration-500 overflow-hidden active:scale-95";
-
-  if (variant === "primary") {
-    return (
-      <a className={`${base} bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 text-white hover:shadow-2xl hover:shadow-red-500/50 hover:scale-110`} href={href} target="_blank" rel="noreferrer">
-        <span className="relative z-10 flex items-center gap-2">
-          {children}
-          <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-          </svg>
-        </span>
-        <div className="absolute inset-0 bg-gradient-to-r from-yellow-500 via-orange-500 to-red-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      </a>
-    );
-  }
-
+function ExtLink({ href, children, className = "" }) {
   return (
-    <a className={`${base} bg-white/5 border border-white/10 text-gray-200 hover:bg-white/10 hover:border-red-400/50 hover:scale-105 backdrop-blur-xl`} href={href} target="_blank" rel="noreferrer">
-      <span className="flex items-center gap-2">
-        {children}
-      </span>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`group inline-flex items-center gap-1 text-sm text-amber-soft underline-offset-4 transition hover:text-amber hover:underline ${className}`}
+    >
+      {children}
+      <Icon.arrow className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     </a>
   );
 }
 
-function NavLink({ href, children }) {
+function SectionHead({ index, eyebrow, title, intro }) {
   return (
-    <a
-      href={href}
-      className="text-sm md:text-base text-gray-300 hover:text-red-400 transition-all duration-300 relative group px-2 py-1"
-    >
+    <div className="reveal mb-12 max-w-3xl">
+      <p className="mb-4 font-mono text-xs uppercase tracking-[0.22em] text-amber">
+        <span className="text-dim">{index} /</span> {eyebrow}
+      </p>
+      <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-sand sm:text-5xl">
+        {title}
+      </h2>
+      {intro && <p className="mt-5 text-lg leading-relaxed text-mute">{intro}</p>}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Hero API card                                                      */
+/* ------------------------------------------------------------------ */
+
+function J({ k, children, last }) {
+  return (
+    <div className="pl-5">
+      <span className="text-amber-soft">"{k}"</span>
+      <span className="text-dim">: </span>
       {children}
-      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-500 to-yellow-500 group-hover:w-full transition-all duration-300 rounded-full" />
-    </a>
+      {!last && <span className="text-dim">,</span>}
+    </div>
+  );
+}
+const S = ({ children }) => <span className="text-mint">"{children}"</span>;
+const Arr = ({ items }) => (
+  <>
+    <span className="text-dim">[</span>
+    {items.map((it, i) => (
+      <span key={it}>
+        <S>{it}</S>
+        {i < items.length - 1 && <span className="text-dim">, </span>}
+      </span>
+    ))}
+    <span className="text-dim">]</span>
+  </>
+);
+
+function ApiCard() {
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl border border-line bg-panel/90 shadow-2xl shadow-black/50 backdrop-blur">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3">
+        <div className="flex items-center gap-2 font-mono text-[12px]">
+          <span className="rounded bg-mint/15 px-1.5 py-0.5 font-semibold text-mint">GET</span>
+          <span className="text-mute">/api/v1/developers/abanoub</span>
+        </div>
+        <span className="font-mono text-[11px] text-mint">200 OK</span>
+      </div>
+      <div className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-6 sm:text-[13px]">
+        <div className="text-dim">{"{"}</div>
+        <J k="name"><S>Abanoub Emad Felix</S></J>
+        <J k="role"><S>Backend Developer</S></J>
+        <J k="stack"><Arr items={["PHP", "Laravel", "MySQL"]} /></J>
+        <J k="shipping_now"><Arr items={["Genesis", "Reservya"]} /></J>
+        <J k="integrations"><Arr items={["Stripe", "Kashier", "Pusher"]} /></J>
+        <J k="open_to_work" last>
+          <span className="text-sky">true</span>
+          <span className="caret ml-0.5 inline-block h-4 w-2 translate-y-0.5 bg-amber/80" />
+        </J>
+        <div className="text-dim">{"}"}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sections                                                           */
+/* ------------------------------------------------------------------ */
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection(NAV_IDS);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled || open ? "border-b border-line bg-ink/85 backdrop-blur-md" : "border-b border-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <a href="#top" className="flex items-center gap-2.5" aria-label="Back to top">
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-amber/40 font-display text-sm font-extrabold text-amber">
+            AE
+          </span>
+          <span className="hidden font-display text-[15px] font-semibold tracking-tight text-sand sm:block">
+            Abanoub Emad
+          </span>
+        </a>
+
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          {NAV.map((n) => (
+            <a
+              key={n.id}
+              href={`#${n.id}`}
+              className={`rounded-lg px-3 py-2 text-sm transition ${
+                active === n.id ? "text-amber" : "text-mute hover:text-sand"
+              }`}
+            >
+              {n.label}
+            </a>
+          ))}
+          <a
+            href={ME.cv}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-3 inline-flex items-center gap-1.5 rounded-lg bg-amber px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-amber-soft"
+          >
+            <Icon.download className="h-4 w-4" /> CV
+          </a>
+        </nav>
+
+        <button
+          className="grid h-10 w-10 place-items-center rounded-lg border border-line text-sand md:hidden"
+          onClick={() => setOpen((o) => !o)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+        >
+          {open ? <Icon.close className="h-5 w-5" /> : <Icon.menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {open && (
+        <nav className="border-t border-line px-5 pb-5 pt-2 md:hidden" aria-label="Mobile">
+          {NAV.map((n) => (
+            <a
+              key={n.id}
+              href={`#${n.id}`}
+              onClick={() => setOpen(false)}
+              className="block border-b border-line/60 py-3.5 font-display text-lg text-sand"
+            >
+              {n.label}
+            </a>
+          ))}
+          <a
+            href={ME.cv}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-amber py-3 font-semibold text-ink"
+          >
+            <Icon.download className="h-4 w-4" /> Download CV
+          </a>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section id="top" className="relative overflow-hidden pt-28 sm:pt-32">
+      <div className="bg-grid pointer-events-none absolute inset-0" />
+      <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-amber/15 blur-[120px]" />
+
+      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 lg:grid-cols-[1.15fr_0.85fr] lg:pb-28">
+        <div>
+          <div className="reveal mb-7 inline-flex items-center gap-2.5 rounded-full border border-line bg-panel/70 px-3.5 py-1.5 text-[13px] text-mute">
+            <span className="live-dot h-2 w-2 rounded-full bg-mint" />
+            Open to backend roles · Remote or Egypt
+          </div>
+
+          <h1 className="reveal font-display text-[44px] font-extrabold leading-[0.98] tracking-tight text-sand sm:text-6xl lg:text-[64px] xl:text-[70px]">
+            I build the backend <br className="hidden sm:block" />
+            that keeps real <br className="hidden sm:block" />
+            products <span className="text-amber">running.</span>
+          </h1>
+
+          <p className="reveal mt-7 max-w-xl text-lg leading-relaxed text-mute">
+            I'm <span className="text-sand">{ME.name}</span>, a {ME.role} working in {ME.stack}. Right now I build and
+            maintain a medical booking platform and a restaurant management system, wiring in payments, real-time chat and
+            the dashboards teams use every day.
+          </p>
+
+          <div className="reveal mt-9 flex flex-wrap items-center gap-3">
+            <a
+              href="#work"
+              className="inline-flex items-center gap-2 rounded-xl bg-amber px-5 py-3 font-semibold text-ink transition hover:bg-amber-soft"
+            >
+              See my work <Icon.arrow className="h-4 w-4 rotate-90" />
+            </a>
+            <a
+              href={ME.cv}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-line bg-panel px-5 py-3 font-semibold text-sand transition hover:border-amber/50"
+            >
+              <Icon.download className="h-4 w-4" /> Download CV
+            </a>
+            <div className="ml-1 flex items-center gap-1">
+              <a href={ME.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid h-11 w-11 place-items-center rounded-xl text-mute transition hover:bg-panel hover:text-sand">
+                <Icon.github className="h-5 w-5" />
+              </a>
+              <a href={ME.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid h-11 w-11 place-items-center rounded-xl text-mute transition hover:bg-panel hover:text-sand">
+                <Icon.linkedin className="h-[18px] w-[18px]" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="reveal relative mx-auto w-full max-w-md lg:max-w-none">
+          <div className="relative ml-auto aspect-[4/5] w-[78%] overflow-hidden rounded-3xl border border-line">
+            <img src={ME.photo} alt={ME.name} className="h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
+            <div className="absolute bottom-4 left-4 font-mono text-[11px] text-sand/80">{ME.location}</div>
+          </div>
+          <div className="relative -mt-36 mr-auto w-[92%] sm:-mt-40">
+            <ApiCard />
+          </div>
+        </div>
+      </div>
+
+      <Stats />
+      <Marquee />
+    </section>
+  );
+}
+
+function Stats() {
+  return (
+    <div className="relative mx-auto max-w-6xl px-5 pb-16">
+      <dl className="reveal grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
+        {STATS.map((s) => (
+          <div key={s.label} className="bg-ink px-5 py-6 sm:px-7">
+            <dt className="sr-only">{s.label}</dt>
+            <dd className="font-display text-4xl font-bold text-sand sm:text-5xl">
+              {s.value}
+            </dd>
+            <dd className="mt-2 text-sm leading-snug text-mute">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function Marquee() {
+  const row = [...INTEGRATIONS, ...INTEGRATIONS];
+  return (
+    <div className="relative border-y border-line bg-panel/60 py-4" aria-label="Technologies I've shipped with">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-ink to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-ink to-transparent" />
+      <div className="overflow-hidden">
+        <div className="marquee flex w-max items-center gap-10">
+          {row.map((t, i) => (
+            <span key={i} className="flex items-center gap-10 whitespace-nowrap font-mono text-sm text-mute" aria-hidden={i >= INTEGRATIONS.length}>
+              {t}
+              <span className="h-1 w-1 rounded-full bg-amber/60" />
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Flow({ flow }) {
+  return (
+    <ol className="flex flex-wrap items-center gap-y-2 font-mono text-[12px]">
+      {flow.map((f, i) => (
+        <li key={f.step} className="flex items-center">
+          <span className="rounded-lg border border-line bg-ink px-2.5 py-1.5">
+            <span className="text-sand">{f.step}</span>
+            <span className="text-dim"> · </span>
+            <span className="text-amber-soft">{f.via}</span>
+          </span>
+          {i < flow.length - 1 && <span className="px-1.5 text-dim">→</span>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function FeaturedCard({ p, i }) {
+  return (
+    <article className="reveal group relative overflow-hidden rounded-3xl border border-line bg-panel p-6 transition hover:border-amber/40 sm:p-9">
+      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-amber/0 blur-3xl transition duration-500 group-hover:bg-amber/10" />
+      <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-12">
+        <div>
+          <div className="mb-5 flex flex-wrap items-center gap-3 font-mono text-[12px]">
+            <span className="text-dim">0{i + 1}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-mint/10 px-2.5 py-0.5 text-mint">
+              <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Live · {p.period}
+            </span>
+          </div>
+          <h3 className="font-display text-4xl font-bold tracking-tight text-sand sm:text-5xl">{p.name}</h3>
+          <p className="mt-2 font-display text-lg text-amber-soft">{p.kind}</p>
+          <p className="mt-5 leading-relaxed text-mute">{p.summary}</p>
+
+          <div className="mt-7">
+            {p.flow && (
+              <>
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-dim">How it flows</p>
+                <Flow flow={p.flow} />
+              </>
+            )}
+            {p.roles && (
+              <>
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-dim">One system, four roles</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {p.roles.map((r) => (
+                    <div key={r} className="rounded-lg border border-line bg-ink px-3 py-2.5 text-center font-mono text-[12px] text-sand">
+                      {r}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col">
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-dim">What I built · {p.role}</p>
+          <ul className="space-y-3.5">
+            {p.built.map((b) => (
+              <li key={b} className="flex gap-3 leading-relaxed text-sand/90">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
+                {b}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-7 flex flex-wrap gap-1.5">
+            {p.tags.map((t) => (
+              <Tag key={t}>{t}</Tag>
+            ))}
+          </div>
+          <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-7">
+            {p.links.map((l) => (
+              <ExtLink key={l.href} href={l.href}>
+                {l.label}
+              </ExtLink>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Work() {
+  return (
+    <section id="work" className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
+      <SectionHead
+        index="01"
+        eyebrow="Selected work"
+        title={
+          <>
+            Production systems,
+            <br className="hidden sm:block" /> not tutorials.
+          </>
+        }
+        intro="Platforms people use every day. For each one, here is exactly what I was responsible for."
+      />
+
+      <div className="space-y-6">
+        {FEATURED.map((p, i) => (
+          <FeaturedCard key={p.name} p={p} i={i} />
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
+        {MORE_WORK.map((p) => (
+          <article key={p.name} className="reveal flex flex-col rounded-3xl border border-line bg-panel p-6 transition hover:border-amber/40 sm:p-8">
+            <p className="font-mono text-[12px] text-dim">{p.period}</p>
+            <h3 className="mt-3 font-display text-3xl font-bold tracking-tight text-sand">{p.name}</h3>
+            <p className="mt-1 font-display text-amber-soft">{p.kind}</p>
+            <p className="mt-4 leading-relaxed text-mute">{p.summary}</p>
+            <ul className="mt-5 space-y-2.5">
+              {p.built.map((b) => (
+                <li key={b} className="flex gap-3 text-[15px] text-sand/90">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
+                  {b}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {p.tags.map((t) => (
+                <Tag key={t}>{t}</Tag>
+              ))}
+            </div>
+            <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-6">
+              {p.links.map((l) => (
+                <ExtLink key={l.href} href={l.href}>
+                  {l.label}
+                </ExtLink>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-20">
+        <h3 className="reveal mb-6 font-mono text-xs uppercase tracking-[0.22em] text-mute">Side projects & learning builds</h3>
+        <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
+          {SIDE_PROJECTS.map((p) => (
+            <article key={p.name} className="reveal flex flex-col bg-ink p-6">
+              <h4 className="font-display text-xl font-semibold text-sand">{p.name}</h4>
+              <p className="mt-2 text-[15px] leading-relaxed text-mute">{p.desc}</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {p.tags.map((t) => (
+                  <Tag key={t}>{t}</Tag>
+                ))}
+              </div>
+              <div className="mt-auto flex gap-5 pt-5">
+                {p.links.map((l) => (
+                  <ExtLink key={l.href} href={l.href}>
+                    {l.label}
+                  </ExtLink>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <section id="experience" className="border-y border-line bg-panel/40">
+      <div className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
+        <SectionHead index="02" eyebrow="Experience" title="Where I've worked." />
+        <ol className="relative">
+          {EXPERIENCE.map((e) => (
+            <li key={e.org + e.period} className="reveal grid gap-3 border-t border-line py-9 md:grid-cols-[220px_1fr] md:gap-10">
+              <div>
+                <p className="font-mono text-[13px] text-mute">{e.period}</p>
+                {e.current && (
+                  <span className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] text-mint">
+                    <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Current
+                  </span>
+                )}
+              </div>
+              <div>
+                <h3 className="font-display text-2xl font-bold tracking-tight text-sand">
+                  {e.title} <span className="font-mono text-xl text-dim">/</span> <span className="text-amber">{e.org}</span>
+                </h3>
+                <p className="mt-1 text-sm text-dim">{e.meta}</p>
+                <ul className="mt-4 space-y-2">
+                  {e.points.map((pt) => (
+                    <li key={pt} className="flex gap-3 leading-relaxed text-mute">
+                      <span className="mt-2.5 h-px w-3 shrink-0 bg-amber" />
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Stack() {
+  return (
+    <section id="stack" className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
+      <SectionHead
+        index="03"
+        eyebrow="Stack"
+        title="What I actually use."
+        intro="Only tools I've used on shipped work. Backend is my focus; the frontend skills let me build the dashboards and screens around it."
+      />
+      <div className="grid gap-4 lg:grid-cols-6">
+        {STACK.map((g) => (
+          <div
+            key={g.group}
+            className={`reveal rounded-2xl border p-6 ${g.core ? "border-amber/30 bg-panel lg:col-span-2" : "border-line bg-ink lg:col-span-3"}`}
+          >
+            <div className="mb-5 flex items-center justify-between">
+              <h3 className="font-display text-xl font-semibold text-sand">{g.group}</h3>
+              <span className={`font-mono text-[11px] ${g.core ? "text-amber" : "text-dim"}`}>
+                {g.core ? "core" : "supporting"}
+              </span>
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {g.items.map((it) => (
+                <li key={it} className="rounded-lg border border-line bg-ink px-3 py-1.5 text-[14px] text-sand/90">
+                  {it}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="border-y border-line bg-panel/40">
+      <div className="mx-auto grid max-w-6xl gap-14 px-5 py-24 sm:py-32 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <SectionHead index="04" eyebrow="About" title="Backend first, product minded." />
+          <div className="reveal space-y-5 text-lg leading-relaxed text-mute">
+            <p>
+              I started on the frontend, which is why I care about how an API feels to the people consuming it. Then I moved
+              to where I enjoy working most: data models, business logic, and the integrations that make a product actually
+              work.
+            </p>
+            <p>
+              Today I work part-time on two live products at once. That means I spend a lot of time on maintenance, fixing
+              bugs in code I didn't write, and shipping features without breaking what already works.
+            </p>
+          </div>
+        </div>
+
+        <div className="reveal space-y-4 self-end">
+          <div className="rounded-2xl border border-line bg-ink p-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-dim">Education</p>
+            <h3 className="mt-3 font-display text-xl font-semibold text-sand">Bachelor of Computers and Information Technology</h3>
+            <p className="mt-1 text-mute">Egyptian E-Learning University (EELU) · 2020 – 2024</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="rounded-md bg-amber/15 px-2.5 py-1 font-mono text-[12px] text-amber-soft">Very Good with Honors</span>
+              <span className="rounded-md bg-panel-2 px-2.5 py-1 font-mono text-[12px] text-mute">Graduation project: A+</span>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-line bg-ink p-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-dim">Training</p>
+            <ul className="mt-3 space-y-2 text-sand/90">
+              <li className="flex justify-between gap-4">
+                <span>Backend Development (PHP & Laravel), MEC Academy</span>
+                <span className="shrink-0 font-mono text-[12px] text-dim">2023–24</span>
+              </li>
+              <li className="flex justify-between gap-4">
+                <span>Frontend Development, MEC Academy</span>
+                <span className="shrink-0 font-mono text-[12px] text-dim">2023</span>
+              </li>
+            </ul>
+          </div>
+          <div className="rounded-2xl border border-line bg-ink p-6">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-dim">Languages</p>
+            <p className="mt-3 text-sand/90">
+              Arabic <span className="text-dim">· native</span> &nbsp; English <span className="text-dim">· intermediate</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(ME.email);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${ME.email}`;
+    }
+  };
+
+  const channels = [
+    { label: "WhatsApp", value: ME.phoneDisplay, href: ME.whatsapp, icon: Icon.whatsapp },
+    { label: "LinkedIn", value: "abanoub-emad-felix", href: ME.linkedin, icon: Icon.linkedin },
+    { label: "GitHub", value: "github.com/empeo", href: ME.github, icon: Icon.github },
+  ];
+
+  return (
+    <section id="contact" className="relative overflow-hidden">
+      <div className="pointer-events-none absolute -bottom-48 left-1/2 h-[480px] w-[780px] -translate-x-1/2 rounded-full bg-amber/10 blur-[120px]" />
+      <div className="relative mx-auto max-w-6xl px-5 py-24 sm:py-32">
+        <p className="reveal mb-4 font-mono text-xs uppercase tracking-[0.22em] text-amber">
+          <span className="text-dim">05 /</span> Contact
+        </p>
+        <h2 className="reveal max-w-4xl font-display text-5xl font-extrabold leading-[1] tracking-tight text-sand sm:text-7xl">
+          Need a Laravel backend you can rely on? <span className="text-amber">Let's talk.</span>
+        </h2>
+
+        <div className="reveal mt-12 flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${ME.email}`}
+            className="inline-flex items-center gap-2.5 rounded-xl bg-amber px-6 py-4 text-lg font-semibold text-ink transition hover:bg-amber-soft"
+          >
+            <Icon.mail className="h-5 w-5" /> {ME.email}
+          </a>
+          <button
+            onClick={copy}
+            className="rounded-xl border border-line bg-panel px-5 py-4 font-mono text-sm text-mute transition hover:border-amber/50 hover:text-sand"
+          >
+            {copied ? "Copied ✓" : "Copy email"}
+          </button>
+        </div>
+
+        <div className="reveal mt-12 grid gap-4 sm:grid-cols-3">
+          {channels.map((c) => (
+            <a
+              key={c.label}
+              href={c.href}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex items-center gap-4 rounded-2xl border border-line bg-panel p-5 transition hover:border-amber/40"
+            >
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-ink text-amber">
+                <c.icon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm text-dim">{c.label}</span>
+                <span className="block truncate text-sand">{c.value}</span>
+              </span>
+              <Icon.arrow className="ml-auto h-4 w-4 shrink-0 text-dim transition group-hover:text-amber" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <footer className="relative border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-8 text-sm text-dim sm:flex-row">
+          <p>© {new Date().getFullYear()} {ME.name}</p>
+          <p className="font-mono text-[12px]">Backend Developer · PHP & Laravel · {ME.location}</p>
+        </div>
+      </footer>
+    </section>
   );
 }
 
 export default function App() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    window.addEventListener("mousemove", handleMouseMove);
-
-    // Matrix Code Rain Animation
-    const canvas = document.getElementById('matrix-canvas');
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
-      const fontSize = 14;
-      const columns = canvas.width / fontSize;
-      const drops = Array(Math.floor(columns)).fill(1);
-
-      function draw() {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.font = fontSize + 'px monospace';
-
-        for (let i = 0; i < drops.length; i++) {
-          const colorChoices = ['rgba(239, 68, 68, 0.8)', 'rgba(249, 115, 22, 0.8)', 'rgba(234, 179, 8, 0.8)'];
-          ctx.fillStyle = colorChoices[Math.floor(Math.random() * colorChoices.length)];
-
-          const text = chars[Math.floor(Math.random() * chars.length)];
-          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
-          }
-          drops[i]++;
-        }
-      }
-
-      const matrixInterval = setInterval(draw, 50);
-
-      // Binary Particles Animation
-      const binaryCanvas = document.getElementById('binary-canvas');
-      if (binaryCanvas) {
-        const binaryCtx = binaryCanvas.getContext('2d');
-        binaryCanvas.width = window.innerWidth;
-        binaryCanvas.height = window.innerHeight;
-
-        class BinaryParticle {
-          constructor() {
-            this.x = Math.random() * binaryCanvas.width;
-            this.y = Math.random() * binaryCanvas.height;
-            this.size = Math.random() * 3 + 1;
-            this.speedX = Math.random() * 0.5 - 0.25;
-            this.speedY = Math.random() * 0.5 - 0.25;
-            this.binary = Math.random() > 0.5 ? '0' : '1';
-            this.opacity = Math.random() * 0.5 + 0.3;
-          }
-
-          update() {
-            this.x += this.speedX;
-            this.y += this.speedY;
-
-            if (this.x < 0 || this.x > binaryCanvas.width) this.speedX *= -1;
-            if (this.y < 0 || this.y > binaryCanvas.height) this.speedY *= -1;
-          }
-
-          draw() {
-            binaryCtx.fillStyle = `rgba(239, 68, 68, ${this.opacity})`;
-            binaryCtx.font = `${this.size * 8}px monospace`;
-            binaryCtx.fillText(this.binary, this.x, this.y);
-          }
-        }
-
-        const binaryParticles = Array(30).fill().map(() => new BinaryParticle());
-
-        function animateBinary() {
-          binaryCtx.clearRect(0, 0, binaryCanvas.width, binaryCanvas.height);
-          binaryParticles.forEach(particle => {
-            particle.update();
-            particle.draw();
-          });
-        }
-
-        const binaryInterval = setInterval(animateBinary, 50);
-
-        // Lock Icons Floating Animation
-        const iconsCanvas = document.getElementById('icons-canvas');
-        if (iconsCanvas) {
-          const iconsCtx = iconsCanvas.getContext('2d');
-          iconsCanvas.width = window.innerWidth;
-          iconsCanvas.height = window.innerHeight;
-
-          class FloatingIcon {
-            constructor() {
-              this.x = Math.random() * iconsCanvas.width;
-              this.y = Math.random() * iconsCanvas.height;
-              this.size = Math.random() * 20 + 15;
-              this.speedX = Math.random() * 0.3 - 0.15;
-              this.speedY = Math.random() * 0.3 - 0.15;
-              this.rotation = Math.random() * Math.PI * 2;
-              this.rotationSpeed = (Math.random() - 0.5) * 0.02;
-              this.icons = ['🔒', '🔐', '🛡️', '🔑', '⚠️', '🚨'];
-              this.icon = this.icons[Math.floor(Math.random() * this.icons.length)];
-            }
-
-            update() {
-              this.x += this.speedX;
-              this.y += this.speedY;
-              this.rotation += this.rotationSpeed;
-
-              if (this.x < -50 || this.x > iconsCanvas.width + 50) this.speedX *= -1;
-              if (this.y < -50 || this.y > iconsCanvas.height + 50) this.speedY *= -1;
-            }
-
-            draw() {
-              iconsCtx.save();
-              iconsCtx.translate(this.x, this.y);
-              iconsCtx.rotate(this.rotation);
-              iconsCtx.font = `${this.size}px Arial`;
-              iconsCtx.fillText(this.icon, -this.size / 2, this.size / 2);
-              iconsCtx.restore();
-            }
-          }
-
-          const floatingIcons = Array(15).fill().map(() => new FloatingIcon());
-
-          function animateIcons() {
-            iconsCtx.clearRect(0, 0, iconsCanvas.width, iconsCanvas.height);
-            floatingIcons.forEach(icon => {
-              icon.update();
-              icon.draw();
-            });
-          }
-
-          const iconsInterval = setInterval(animateIcons, 50);
-
-          const handleResize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            binaryCanvas.width = window.innerWidth;
-            binaryCanvas.height = window.innerHeight;
-            iconsCanvas.width = window.innerWidth;
-            iconsCanvas.height = window.innerHeight;
-          };
-          window.addEventListener('resize', handleResize);
-
-          return () => {
-            clearInterval(matrixInterval);
-            clearInterval(binaryInterval);
-            clearInterval(iconsInterval);
-            window.removeEventListener("scroll", handleScroll);
-            window.removeEventListener("mousemove", handleMouseMove);
-            window.removeEventListener('resize', handleResize);
-          };
-        }
-      }
-    }
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("mousemove", handleMouseMove);
-    };
-  }, []);
-
+  useReveal();
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-black text-white relative overflow-x-hidden">
-      {/* Matrix Code Rain Background */}
-      <div className="fixed inset-0 opacity-10 pointer-events-none z-0">
-        <canvas id="matrix-canvas" className="w-full h-full" />
-      </div>
-
-      {/* Scanning Lines Effect */}
-      <div className="fixed inset-0 opacity-5 pointer-events-none z-0">
-        <div className="absolute inset-0 scan-line" />
-      </div>
-
-      {/* Binary Particles */}
-      <div className="fixed inset-0 opacity-10 pointer-events-none z-0">
-        <canvas id="binary-canvas" className="w-full h-full" />
-      </div>
-
-      {/* Hacker & Security Images Floating */}
-      <div className="fixed inset-0 opacity-5 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-10 left-10 w-32 h-32 text-6xl animate-float-diagonal-1">🕵️</div>
-        <div className="absolute top-40 right-20 w-32 h-32 text-6xl animate-float-diagonal-2">🛡️</div>
-        <div className="absolute bottom-40 left-20 w-32 h-32 text-6xl animate-float-diagonal-3">🔐</div>
-        <div className="absolute bottom-20 right-40 w-32 h-32 text-6xl animate-float-diagonal-4">🔒</div>
-        <div className="absolute top-1/3 left-1/4 w-32 h-32 text-6xl animate-float-diagonal-5">💻</div>
-        <div className="absolute top-2/3 right-1/3 w-32 h-32 text-6xl animate-float-diagonal-6">⚠️</div>
-        <div className="absolute top-1/2 left-10 w-32 h-32 text-6xl animate-float-diagonal-7">🚨</div>
-        <div className="absolute bottom-1/3 right-10 w-32 h-32 text-6xl animate-float-diagonal-8">🔑</div>
-      </div>
-
-      {/* Password Symbols Floating */}
-      <div className="fixed inset-0 opacity-8 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-20 left-1/3 text-2xl text-red-500 animate-float-slow-1 font-mono">***********</div>
-        <div className="absolute top-1/2 right-1/4 text-2xl text-orange-500 animate-float-slow-2 font-mono">••••••••</div>
-        <div className="absolute bottom-1/4 left-1/5 text-2xl text-yellow-500 animate-float-slow-3 font-mono">####</div>
-        <div className="absolute top-3/4 right-1/3 text-2xl text-red-400 animate-float-slow-4 font-mono">0x7F</div>
-      </div>
-
-      {/* Spotlights / Light Beams */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-1 h-full bg-gradient-to-b from-red-500/30 via-red-500/5 to-transparent animate-spotlight-1" />
-        <div className="absolute top-0 right-1/3 w-1 h-full bg-gradient-to-b from-orange-500/30 via-orange-500/5 to-transparent animate-spotlight-2" />
-        <div className="absolute top-0 left-2/3 w-1 h-full bg-gradient-to-b from-yellow-500/30 via-yellow-500/5 to-transparent animate-spotlight-3" />
-      </div>
-
-      {/* Radial Glow Effects */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-500/20 rounded-full filter blur-3xl animate-glow-pulse-1" />
-        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-orange-500/20 rounded-full filter blur-3xl animate-glow-pulse-2" />
-        <div className="absolute bottom-1/4 left-1/3 w-96 h-96 bg-yellow-500/20 rounded-full filter blur-3xl animate-glow-pulse-3" />
-      </div>
-
-      {/* Hexagonal Grid Pattern */}
-      <div className="fixed inset-0 opacity-5 pointer-events-none z-0">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `
-            linear-gradient(30deg, transparent 48%, rgba(239, 68, 68, 0.1) 49%, rgba(239, 68, 68, 0.1) 51%, transparent 52%),
-            linear-gradient(-30deg, transparent 48%, rgba(249, 115, 22, 0.1) 49%, rgba(249, 115, 22, 0.1) 51%, transparent 52%)
-          `,
-          backgroundSize: '50px 86px'
-        }} />
-      </div>
-
-      {/* Animated Circuit Lines */}
-      <div className="fixed inset-0 opacity-10 pointer-events-none z-0">
-        <svg className="w-full h-full">
-          <defs>
-            <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style={{ stopColor: '#ef4444', stopOpacity: 0.8 }} />
-              <stop offset="50%" style={{ stopColor: '#f97316', stopOpacity: 0.6 }} />
-              <stop offset="100%" style={{ stopColor: '#eab308', stopOpacity: 0.4 }} />
-            </linearGradient>
-          </defs>
-          <path className="circuit-path-1" d="M 0 100 Q 150 50, 300 100 T 600 100" stroke="url(#gradient1)" strokeWidth="2" fill="none" />
-          <path className="circuit-path-2" d="M 600 200 Q 750 150, 900 200 T 1200 200" stroke="url(#gradient1)" strokeWidth="2" fill="none" />
-          <path className="circuit-path-3" d="M 0 300 Q 200 250, 400 300 T 800 300" stroke="url(#gradient1)" strokeWidth="2" fill="none" />
-        </svg>
-      </div>
-
-      {/* Glitch Effect Overlay */}
-      <div className="fixed inset-0 opacity-5 pointer-events-none z-0 glitch-overlay" />
-
-      {/* Animated Grid Background */}
-      <div className="fixed inset-0 opacity-8 pointer-events-none z-0">
-        <div className="absolute inset-0 grid-animation" style={{
-          backgroundImage: 'linear-gradient(rgba(239, 68, 68, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(239, 68, 68, 0.15) 1px, transparent 1px)',
-          backgroundSize: '50px 50px'
-        }} />
-      </div>
-
-      {/* Floating Orbs with Pulse */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-red-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-float-pulse" />
-        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-orange-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-float-pulse animation-delay-2000" />
-        <div className="absolute bottom-0 left-1/2 w-96 h-96 bg-yellow-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-float-pulse animation-delay-4000" />
-      </div>
-
-      {/* Lock Icons Floating */}
-      <div className="fixed inset-0 opacity-5 pointer-events-none z-0">
-        <canvas id="icons-canvas" className="w-full h-full" />
-      </div>
-
-      {/* Mouse Follower with Glow */}
-      <div
-        className="fixed w-8 h-8 rounded-full bg-red-400/20 blur-xl pointer-events-none z-50 transition-all duration-700 ease-out hidden lg:block"
-        style={{
-          left: `${mousePos.x}px`,
-          top: `${mousePos.y}px`,
-          transform: 'translate(-50%, -50%)',
-          boxShadow: '0 0 50px 20px rgba(239, 68, 68, 0.3)'
-        }}
-      />
-
-      {/* Header */}
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-gray-950/90 backdrop-blur-2xl border-b border-white/5 shadow-2xl' : 'bg-transparent'}`}>
-        <div className="mx-auto max-w-7xl px-4 md:px-6 py-3 md:py-4 flex items-center justify-between">
-          <a href="#top" className="text-xl md:text-2xl font-bold relative group">
-            <span className="bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent animate-gradient">
-              Abanoub
-            </span>
-            <span className="text-gray-500">.</span>
-            <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-red-500 to-yellow-500 group-hover:w-full transition-all duration-500" />
-          </a>
-
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
-            <NavLink href="#about">About</NavLink>
-            <NavLink href="#education">Education</NavLink>
-            <NavLink href="#experience">Experience</NavLink>
-            <NavLink href="#skills">Skills</NavLink>
-            <NavLink href="#pentest">Projects</NavLink>
-            <NavLink href="#contact">Contact</NavLink>
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all"
-            aria-label="Toggle menu"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-white/5 bg-gray-950/95 backdrop-blur-2xl">
-            <nav className="flex flex-col px-4 py-4 space-y-2">
-              <NavLink href="#about">About</NavLink>
-              <NavLink href="#education">Education</NavLink>
-              <NavLink href="#experience">Experience</NavLink>
-              <NavLink href="#skills">Skills</NavLink>
-              <NavLink href="#pentest">Projects</NavLink>
-              <NavLink href="#contact">Contact</NavLink>
-            </nav>
-          </div>
-        )}
-      </header>
-
-      <main className="relative mx-auto max-w-7xl px-4 md:px-6 pt-24 md:pt-32">
-        {/* Hero Section */}
-        <section id="about" className="min-h-[80vh] flex flex-col justify-center py-16 md:py-20 scroll-mt-20">
-          <div className="flex flex-col items-center gap-8 lg:gap-12">
-            {/* Profile Image First */}
-            <div className="flex-shrink-0 animate-fade-in-up">
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 rounded-full blur-2xl opacity-75 group-hover:opacity-100 transition duration-500 animate-pulse-slow" />
-                <div className="relative w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-full overflow-hidden border-4 border-white/10 group-hover:scale-105 transition-transform duration-500">
-                  <img
-                    src={PROFILE_IMAGE_URL}
-                    alt="Profile"
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect fill='%23111827' width='400' height='400'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='48' fill='%23ef4444'%3E🔒%3C/text%3E%3C/svg%3E";
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Content Below Image */}
-            <div className="w-full max-w-5xl space-y-6 md:space-y-8 animate-fade-in-up animation-delay-200 text-center">
-              <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-500/10 to-yellow-500/10 border border-red-500/20 px-4 py-2">
-                <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                <span className="text-sm font-medium text-red-400">Available for Penetration Testing</span>
-              </div>
-
-              <h1 className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-extrabold leading-tight">
-                <span className="bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent animate-gradient">
-                  Penetration Tester
-                </span>
-                <br />
-                <span className="text-gray-300">& Security Researcher</span>
-              </h1>
-
-              <div className="space-y-4 text-base md:text-lg lg:text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
-                <p className="font-semibold text-gray-200">
-                  I didn't stumble into security by accident—I was pulled in by one burning question:
-                </p>
-                <p className="text-xl md:text-2xl font-bold text-transparent bg-gradient-to-r from-red-400 via-orange-400 to-yellow-400 bg-clip-text italic">
-                  "How can we break systems before the bad guys do?"
-                </p>
-                <p>
-                  That curiosity evolved into a mission where I get to be both the attacker and the defender—finding vulnerabilities, exploiting weaknesses, and building stronger defenses.
-                </p>
-                <p>
-                  From web applications to network infrastructure, from wireless attacks to custom USB payloads—I've learned to think like a hacker to protect like a professional.
-                </p>
-                <p className="font-semibold text-red-400">
-                  Every exploit I find, every vulnerability I patch, makes the digital world a little bit safer.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-4 pt-4 justify-center">
-                <ButtonLink href="#pentest" variant="primary">
-                  View Projects
-                </ButtonLink>
-                <ButtonLink href="#contact" variant="secondary">
-                  Hire Me
-                </ButtonLink>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* USP Section - Unique Selling Point */}
-        <section id="usp" className="py-16 md:py-20 scroll-mt-20">
-          <div className="relative group animate-fade-in-up">
-            <div className="absolute -inset-1 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 rounded-3xl blur-2xl opacity-40 group-hover:opacity-60 transition duration-500 animate-pulse-slow" />
-            <div className="relative rounded-3xl bg-gradient-to-br from-gray-900/95 to-gray-800/95 border border-red-500/30 p-12 md:p-16 lg:p-20 backdrop-blur-2xl text-center overflow-hidden">
-              {/* Decorative Lines */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-50" />
-              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-yellow-500 to-transparent opacity-50" />
-
-              <div className="max-w-4xl mx-auto space-y-8 relative">
-                {/* Shield Icon with Glow */}
-                <div className="relative inline-block">
-                  <div className="absolute inset-0 blur-2xl bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 opacity-30 animate-pulse-slow" />
-                  <div className="relative text-6xl md:text-7xl lg:text-8xl animate-float">🛡️</div>
-                </div>
-
-                {/* English Title */}
-                <div className="space-y-4">
-                  <h2 className="text-4xl md:text-6xl lg:text-7xl font-black leading-tight">
-                    <span className="inline-block bg-gradient-to-r from-red-400 via-orange-400 to-yellow-400 bg-clip-text text-transparent animate-gradient">
-                      No Blind Spots.
-                    </span>
-                  </h2>
-
-                  {/* Divider */}
-                  <div className="flex items-center justify-center gap-4 py-4">
-                    <div className="w-16 h-0.5 bg-gradient-to-r from-transparent to-red-500" />
-                    <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                    <div className="w-16 h-0.5 bg-gradient-to-l from-transparent to-yellow-500" />
-                  </div>
-
-                  {/* Arabic Quote */}
-                  <div className="relative inline-block">
-                    <div className="absolute -inset-4 bg-gradient-to-r from-red-500/10 via-orange-500/10 to-yellow-500/10 rounded-2xl blur-xl" />
-                    <blockquote className="relative px-8 py-6 rounded-xl border border-red-500/20 bg-black/20 backdrop-blur-sm">
-                      <div className="text-3xl md:text-4xl lg:text-5xl font-bold">
-                        <span className="text-red-400" style={{ fontFamily: 'Arial, sans-serif' }}>
-                          لا توجد نقاط عمياء
-                        </span>
-                      </div>
-                      {/* Quote Marks */}
-                      <div className="absolute -top-2 -left-2 text-4xl text-red-500/30">"</div>
-                      <div className="absolute -bottom-2 -right-2 text-4xl text-yellow-500/30">"</div>
-                    </blockquote>
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div className="pt-4">
-                  <p className="text-lg md:text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed font-medium">
-                    <span className="text-red-400">Vulnerabilities found.</span>
-                    {" "}
-                    <span className="text-orange-400">Risks reduced.</span>
-                    {" "}
-                    <span className="text-yellow-400">Security improved.</span>
-                  </p>
-                </div>
-
-                {/* Bottom Accent */}
-                <div className="flex items-center justify-center gap-2 pt-6">
-                  <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                  <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse animation-delay-200" />
-                  <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse animation-delay-400" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Education Section */}
-        <section id="education" className="py-16 md:py-20 scroll-mt-20">
-          <SectionTitle
-            title="Education"
-            subtitle="Academic foundation in information technology"
-          />
-
-          <div className="relative group animate-fade-in-up">
-            <div className="absolute -inset-1 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 rounded-3xl blur-xl opacity-30 group-hover:opacity-50 transition duration-500" />
-            <div className="relative rounded-3xl bg-gradient-to-br from-gray-900/90 to-gray-800/90 border border-white/10 p-8 md:p-10 backdrop-blur-xl hover:scale-[1.01] transition-transform duration-500">
-              <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
-                {/* University Icon */}
-                <div className="flex-shrink-0">
-                  <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 flex items-center justify-center group-hover:rotate-6 transition-transform duration-500">
-                    <svg className="w-10 h-10 md:w-12 md:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
-                    </svg>
-                  </div>
-                </div>
-
-                {/* Education Details */}
-                <div className="flex-1 space-y-4">
-                  <div>
-                    <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">
-                      Bachelor's Degree in Information Technology
-                    </h3>
-                    <p className="text-xl md:text-2xl font-semibold bg-gradient-to-r from-red-400 to-yellow-400 bg-clip-text text-transparent">
-                      Egyptian E-Learning University (EELU)
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-4 text-base md:text-lg text-gray-300">
-                    <div className="flex items-center gap-2">
-                      <svg className="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-                      </svg>
-                      <span>2020 - 2024</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <svg className="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                      <span>IT Department</span>
-                    </div>
-                  </div>
-
-                  <div className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-gradient-to-r from-red-500/20 via-orange-500/20 to-yellow-500/20 border border-red-500/30">
-                    <svg className="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                    <div>
-                      <p className="text-sm text-gray-400">Grade</p>
-                      <p className="text-lg md:text-xl font-bold text-white">Very Good with Honors</p>
-                    </div>
-                  </div>
-
-                  <div className="pt-2">
-                    <p className="text-gray-400 leading-relaxed">
-                      Comprehensive study in information technology covering software development, network security, database management, and system administration—building the technical foundation for my penetration testing career.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Experience Section */}
-        <section id="experience" className="py-16 md:py-20 scroll-mt-20">
-          <SectionTitle
-            title="Experience"
-            subtitle="Hands-on training and practical security work"
-          />
-
-          <div className="space-y-6">
-            {EXPERIENCE.map((exp, i) => (
-              <div key={i} className="group relative animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-                <div className={`absolute -inset-0.5 bg-gradient-to-r ${exp.color} rounded-2xl blur opacity-30 group-hover:opacity-60 transition duration-500`} />
-                <div className="relative rounded-2xl bg-gradient-to-br from-gray-900/90 to-gray-800/90 border border-white/10 p-6 md:p-8 backdrop-blur-xl hover:scale-[1.01] transition-transform duration-500">
-                  <div className="flex flex-col md:flex-row gap-6">
-                    {/* Icon */}
-                    <div className="flex-shrink-0">
-                      <div className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br ${exp.color} flex items-center justify-center text-4xl md:text-5xl group-hover:scale-110 transition-transform duration-500`}>
-                        {exp.icon}
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 space-y-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-3 mb-2">
-                          <h3 className="text-xl md:text-2xl font-bold text-white">{exp.title}</h3>
-                          <span className="px-3 py-1 rounded-full bg-red-500/20 border border-red-500/30 text-xs font-semibold text-red-400">
-                            {exp.type}
-                          </span>
-                        </div>
-                        <p className="text-base md:text-lg font-semibold bg-gradient-to-r from-red-400 to-yellow-400 bg-clip-text text-transparent">
-                          {exp.organization}
-                        </p>
-                        <div className="flex items-center gap-2 mt-2 text-sm text-gray-400">
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-                          </svg>
-                          <span>{exp.period}</span>
-                        </div>
-                      </div>
-
-                      <p className="text-gray-300 leading-relaxed">
-                        {exp.description}
-                      </p>
-
-                      <div className="space-y-2 pt-2">
-                        <p className="text-sm font-semibold text-red-400">Key Highlights:</p>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                          {exp.highlights.map((highlight, j) => (
-                            <div key={j} className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-red-500 to-yellow-500 mt-2 flex-shrink-0" />
-                              <span className="text-sm text-gray-400">{highlight}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Skills Section */}
-        <section id="skills" className="py-16 md:py-20 scroll-mt-20">
-          <SectionTitle
-            title="Skills"
-            subtitle="Tools and technologies I use to identify and exploit vulnerabilities"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                title: "Web Security",
-                skills: ["Burp Suite", "OWASP ZAP", "SQLMap", "XSStrike", "Nikto"],
-                icon: "🔐",
-                gradient: "from-red-500 to-orange-500"
-              },
-              {
-                title: "Network Testing",
-                skills: ["Nmap", "Metasploit", "Wireshark", "Netcat", "Nessus"],
-                icon: "🌐",
-                gradient: "from-orange-500 to-yellow-500"
-              },
-              {
-                title: "Wireless Security",
-                skills: ["Aircrack-ng", "Reaver", "Wifite", "WiFi Pineapple", "Kismet"],
-                icon: "📡",
-                gradient: "from-yellow-500 to-red-500"
-              },
-              {
-                title: "Exploitation",
-                skills: ["Metasploit Framework", "Empire", "Cobalt Strike", "Social Engineer Toolkit"],
-                icon: "💥",
-                gradient: "from-red-600 to-orange-600"
-              },
-              {
-                title: "Scripting & Automation",
-                skills: ["Python", "Bash", "PowerShell", "Ruby", "JavaScript"],
-                icon: "⚙️",
-                gradient: "from-orange-600 to-yellow-600"
-              },
-              {
-                title: "USB & Hardware",
-                skills: ["Rubber Ducky", "WiFi Pineapple", "LAN Turtle", "Arduino", "Raspberry Pi"],
-                icon: "🔌",
-                gradient: "from-yellow-600 to-red-600"
-              }
-            ].map((category, i) => (
-              <div key={i} className="group relative animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-                <div className={`absolute -inset-0.5 bg-gradient-to-r ${category.gradient} rounded-2xl blur opacity-30 group-hover:opacity-60 transition duration-500`} />
-                <div className="relative rounded-2xl bg-gradient-to-br from-gray-900/90 to-gray-800/90 border border-white/10 p-6 backdrop-blur-xl hover:scale-[1.02] transition-transform duration-500 h-full">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${category.gradient} flex items-center justify-center text-2xl`}>
-                      {category.icon}
-                    </div>
-                    <h3 className="text-xl font-bold text-white">{category.title}</h3>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {category.skills.map((skill, j) => (
-                      <Pill key={j}>{skill}</Pill>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Penetration Testing Projects */}
-        <section id="pentest" className="py-16 md:py-20 scroll-mt-20">
-          <SectionTitle
-            title="Penetration Testing Projects"
-            subtitle="Real-world security assessments and vulnerability research"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {PENTEST_PROJECTS.map((project, i) => (
-              <div key={i} className="group relative animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 rounded-2xl blur opacity-30 group-hover:opacity-60 transition duration-500" />
-                <div className="relative rounded-2xl bg-gradient-to-br from-gray-900/90 to-gray-800/90 border border-white/10 p-6 md:p-8 backdrop-blur-xl hover:scale-[1.02] transition-transform duration-500 h-full">
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className="text-4xl">{project.icon}</div>
-                    <div className="flex-1">
-                      <h3 className="text-xl md:text-2xl font-bold text-red-400 mb-2">{project.name}</h3>
-                      <p className="text-sm md:text-base text-gray-300 mb-4">{project.desc}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag, j) => (
-                      <Pill key={j}>{tag}</Pill>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Contact */}
-        <section id="contact" className="py-16 md:py-20 pb-16 md:pb-32 scroll-mt-20">
-          <div className="relative group animate-fade-in-up">
-            <div className="absolute -inset-1 bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 rounded-3xl blur-2xl opacity-30 group-hover:opacity-50 transition duration-500" />
-            <div className="relative rounded-3xl bg-gradient-to-br from-gray-900/90 to-gray-800/90 border border-white/10 p-8 md:p-10 backdrop-blur-2xl hover:scale-[1.01] transition-transform duration-500">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 group/item">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-orange-600 flex items-center justify-center group-hover/item:scale-110 transition-transform duration-300">
-                      <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Email</p>
-                      <a className="text-base md:text-lg font-semibold text-red-400 hover:text-red-300 transition-colors break-all" href={`mailto:${LINKS.email}`}>
-                        {LINKS.email}
-                      </a>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 group/item">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-yellow-600 flex items-center justify-center group-hover/item:scale-110 transition-transform duration-300">
-                      <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Phone</p>
-                      <a className="text-base md:text-lg font-semibold text-red-400 hover:text-red-300 transition-colors" href={`tel:${LINKS.phone}`}>
-                        {LINKS.phone}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-4">
-                  <ButtonLink href={LINKS.linkedin} variant="secondary">
-                    LinkedIn
-                  </ButtonLink>
-                  <ButtonLink href={LINKS.github} variant="secondary">
-                    GitHub
-                  </ButtonLink>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <footer className="py-10 md:py-12 text-center">
-            <p className="text-sm md:text-base text-gray-500">
-              © {new Date().getFullYear()} Abanoub Emad Felix • Penetration Tester & Security Researcher
-            </p>
-          </footer>
-        </section>
+    <div className="min-h-screen bg-ink text-sand">
+      <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-amber focus:px-4 focus:py-2 focus:text-ink">
+        Skip to content
+      </a>
+      <Header />
+      <main>
+        <Hero />
+        <Work />
+        <Experience />
+        <Stack />
+        <About />
+        <Contact />
       </main>
-
-      <style>{`
-        @keyframes fade-in-up {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-20px);
-          }
-        }
-
-        @keyframes float-pulse {
-          0%, 100% {
-            transform: translateY(0px) scale(1);
-            opacity: 0.15;
-          }
-          50% {
-            transform: translateY(-20px) scale(1.1);
-            opacity: 0.25;
-          }
-        }
-
-        @keyframes float-diagonal-1 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(30px, -30px) rotate(15deg);
-          }
-        }
-
-        @keyframes float-diagonal-2 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(-30px, 30px) rotate(-15deg);
-          }
-        }
-
-        @keyframes float-diagonal-3 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(25px, 25px) rotate(10deg);
-          }
-        }
-
-        @keyframes float-diagonal-4 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(-25px, -25px) rotate(-10deg);
-          }
-        }
-
-        @keyframes float-diagonal-5 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(40px, 20px) rotate(20deg);
-          }
-        }
-
-        @keyframes float-diagonal-6 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(-20px, 40px) rotate(-20deg);
-          }
-        }
-
-        @keyframes float-diagonal-7 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(35px, -20px) rotate(12deg);
-          }
-        }
-
-        @keyframes float-diagonal-8 {
-          0%, 100% {
-            transform: translate(0, 0) rotate(0deg);
-          }
-          50% {
-            transform: translate(-35px, 20px) rotate(-12deg);
-          }
-        }
-
-        @keyframes float-slow-1 {
-          0%, 100% {
-            transform: translateY(0) translateX(0);
-            opacity: 0.3;
-          }
-          50% {
-            transform: translateY(-40px) translateX(20px);
-            opacity: 0.6;
-          }
-        }
-
-        @keyframes float-slow-2 {
-          0%, 100% {
-            transform: translateY(0) translateX(0);
-            opacity: 0.4;
-          }
-          50% {
-            transform: translateY(40px) translateX(-20px);
-            opacity: 0.7;
-          }
-        }
-
-        @keyframes float-slow-3 {
-          0%, 100% {
-            transform: translateY(0) translateX(0);
-            opacity: 0.3;
-          }
-          50% {
-            transform: translateY(-30px) translateX(-15px);
-            opacity: 0.6;
-          }
-        }
-
-        @keyframes float-slow-4 {
-          0%, 100% {
-            transform: translateY(0) translateX(0);
-            opacity: 0.4;
-          }
-          50% {
-            transform: translateY(35px) translateX(15px);
-            opacity: 0.7;
-          }
-        }
-
-        @keyframes spotlight-1 {
-          0%, 100% {
-            opacity: 0.2;
-            transform: translateX(0);
-          }
-          50% {
-            opacity: 0.4;
-            transform: translateX(10px);
-          }
-        }
-
-        @keyframes spotlight-2 {
-          0%, 100% {
-            opacity: 0.3;
-            transform: translateX(0);
-          }
-          50% {
-            opacity: 0.5;
-            transform: translateX(-10px);
-          }
-        }
-
-        @keyframes spotlight-3 {
-          0%, 100% {
-            opacity: 0.25;
-            transform: translateX(0);
-          }
-          50% {
-            opacity: 0.45;
-            transform: translateX(5px);
-          }
-        }
-
-        @keyframes glow-pulse-1 {
-          0%, 100% {
-            opacity: 0.1;
-            transform: scale(1);
-          }
-          50% {
-            opacity: 0.3;
-            transform: scale(1.2);
-          }
-        }
-
-        @keyframes glow-pulse-2 {
-          0%, 100% {
-            opacity: 0.15;
-            transform: scale(1);
-          }
-          50% {
-            opacity: 0.35;
-            transform: scale(1.3);
-          }
-        }
-
-        @keyframes glow-pulse-3 {
-          0%, 100% {
-            opacity: 0.12;
-            transform: scale(1);
-          }
-          50% {
-            opacity: 0.32;
-            transform: scale(1.25);
-          }
-        }
-
-        @keyframes expand {
-          from {
-            width: 0;
-          }
-          to {
-            width: 80px;
-          }
-        }
-
-        @keyframes gradient {
-          0%, 100% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-        }
-
-        @keyframes pulse-slow {
-          0%, 100% {
-            opacity: 0.2;
-          }
-          50% {
-            opacity: 0.4;
-          }
-        }
-
-        @keyframes scan-line {
-          0% {
-            transform: translateY(-100%);
-          }
-          100% {
-            transform: translateY(100vh);
-          }
-        }
-
-        @keyframes grid-animation {
-          0% {
-            background-position: 0 0;
-          }
-          100% {
-            background-position: 50px 50px;
-          }
-        }
-
-        @keyframes glitch {
-          0% {
-            clip-path: inset(40% 0 61% 0);
-            transform: translate(0);
-          }
-          20% {
-            clip-path: inset(92% 0 1% 0);
-            transform: translate(-2px, 2px);
-          }
-          40% {
-            clip-path: inset(43% 0 1% 0);
-            transform: translate(2px, -2px);
-          }
-          60% {
-            clip-path: inset(25% 0 58% 0);
-            transform: translate(-2px, 2px);
-          }
-          80% {
-            clip-path: inset(54% 0 7% 0);
-            transform: translate(2px, -2px);
-          }
-          100% {
-            clip-path: inset(58% 0 43% 0);
-            transform: translate(0);
-          }
-        }
-
-        @keyframes circuit-flow {
-          0% {
-            stroke-dashoffset: 1000;
-          }
-          100% {
-            stroke-dashoffset: 0;
-          }
-        }
-
-        .animate-fade-in-up {
-          animation: fade-in-up 0.8s ease-out forwards;
-        }
-
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-
-        .animate-float-pulse {
-          animation: float-pulse 8s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-1 {
-          animation: float-diagonal-1 12s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-2 {
-          animation: float-diagonal-2 14s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-3 {
-          animation: float-diagonal-3 16s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-4 {
-          animation: float-diagonal-4 13s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-5 {
-          animation: float-diagonal-5 15s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-6 {
-          animation: float-diagonal-6 17s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-7 {
-          animation: float-diagonal-7 14s ease-in-out infinite;
-        }
-
-        .animate-float-diagonal-8 {
-          animation: float-diagonal-8 16s ease-in-out infinite;
-        }
-
-        .animate-float-slow-1 {
-          animation: float-slow-1 18s ease-in-out infinite;
-        }
-
-        .animate-float-slow-2 {
-          animation: float-slow-2 20s ease-in-out infinite;
-        }
-
-        .animate-float-slow-3 {
-          animation: float-slow-3 22s ease-in-out infinite;
-        }
-
-        .animate-float-slow-4 {
-          animation: float-slow-4 19s ease-in-out infinite;
-        }
-
-        .animate-spotlight-1 {
-          animation: spotlight-1 8s ease-in-out infinite;
-        }
-
-        .animate-spotlight-2 {
-          animation: spotlight-2 10s ease-in-out infinite;
-        }
-
-        .animate-spotlight-3 {
-          animation: spotlight-3 9s ease-in-out infinite;
-        }
-
-        .animate-glow-pulse-1 {
-          animation: glow-pulse-1 6s ease-in-out infinite;
-        }
-
-        .animate-glow-pulse-2 {
-          animation: glow-pulse-2 7s ease-in-out infinite;
-        }
-
-        .animate-glow-pulse-3 {
-          animation: glow-pulse-3 8s ease-in-out infinite;
-        }
-
-        .animate-expand {
-          animation: expand 0.6s ease-out forwards;
-        }
-
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient 3s ease infinite;
-        }
-
-        .animate-pulse-slow {
-          animation: pulse-slow 3s ease-in-out infinite;
-        }
-
-        .scan-line {
-          background: linear-gradient(
-            to bottom,
-            transparent 0%,
-            rgba(239, 68, 68, 0.1) 50%,
-            transparent 100%
-          );
-          height: 100px;
-          animation: scan-line 4s linear infinite;
-        }
-
-        .grid-animation {
-          animation: grid-animation 20s linear infinite;
-        }
-
-        .glitch-overlay {
-          background: linear-gradient(
-            to right,
-            rgba(239, 68, 68, 0.1),
-            rgba(249, 115, 22, 0.1)
-          );
-          animation: glitch 5s infinite;
-        }
-
-        .circuit-path-1,
-        .circuit-path-2,
-        .circuit-path-3 {
-          stroke-dasharray: 1000;
-          animation: circuit-flow 15s linear infinite;
-        }
-
-        .circuit-path-2 {
-          animation-delay: 5s;
-        }
-
-        .circuit-path-3 {
-          animation-delay: 10s;
-        }
-
-        .animation-delay-200 {
-          animation-delay: 200ms;
-        }
-
-        .animation-delay-400 {
-          animation-delay: 400ms;
-        }
-
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-
-        html {
-          scroll-behavior: smooth;
-        }
-      `}</style>
     </div>
   );
 }
