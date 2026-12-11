@@ -129,7 +129,10 @@ const MORE_WORK = [
       "Clean, REST-style endpoint design",
     ],
     tags: ["React", "Laravel", "REST API", "MySQL"],
-    links: [{ label: "saintgeorgemarketplace.com", href: "https://saintgeorgemarketplace.com/" }],
+    links: [
+      { label: "saintgeorgemarketplace.com", href: "https://saintgeorgemarketplace.com/" },
+      { label: "Demo video", href: "https://lnkd.in/p/e7DU8PEu" },
+    ],
   },
 ];
 
@@ -229,6 +232,10 @@ const STACK = [
     items: ["React", "JavaScript (ES6)", "HTML5", "CSS3", "Tailwind CSS", "Bootstrap"],
   },
   { group: "Tools", items: ["Git", "GitHub", "Postman"] },
+  {
+    group: "AI-assisted development",
+    items: ["Claude Code", "Claude Opus", "ChatGPT", "Google Antigravity"],
+  },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -821,7 +828,7 @@ function Stack() {
         {STACK.map((g) => (
           <div
             key={g.group}
-            className={`reveal rounded-2xl border p-6 ${g.core ? "border-amber/30 bg-panel lg:col-span-2" : "border-line bg-ink lg:col-span-3"}`}
+            className={`reveal rounded-2xl border p-6 ${g.core ? "border-amber/30 bg-panel lg:col-span-2" : "border-line bg-ink lg:col-span-2"}`}
           >
             <div className="mb-5 flex items-center justify-between">
               <h3 className="font-display text-xl font-semibold text-sand">{g.group}</h3>
@@ -858,6 +865,10 @@ function About() {
             <p>
               Today I work part-time on two live products at once. That means I spend a lot of time on maintenance, fixing
               bugs in code I didn't write, and shipping features without breaking what already works.
+            </p>
+            <p>
+              I use AI tools like Claude Code, ChatGPT and Google Antigravity every day to move faster on debugging,
+              refactoring and code review. They speed me up; I still read, test and own every line that ships.
             </p>
           </div>
         </div>
